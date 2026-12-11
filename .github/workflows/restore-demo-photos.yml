@@ -35,16 +35,21 @@ jobs:
               if valid(p): return str(p)
               t = p.with_suffix('.tmp')
               url = f'https://images.pexels.com/photos/{n}/pexels-photo-{n}.jpeg?auto=compress&cs=tinysrgb&w=1600'
-              subprocess.run(['curl','--fail','--location','--silent','--show-error','--retry','3','--max-time','90','--user-agent','Mozilla/5.0','-o',str(t),url],check=True)
-              if not valid(t): raise ValueError(f'Invalid JPEG: {n}')
-              t.replace(p)
-              return str(p)
+              candidates = [n] + ({34734854:[33054915,34538288,8678894]}.get(n, []))
+              for source in candidates:
+                  url = f'https://images.pexels.com/photos/{source}/pexels-photo-{source}.jpeg?auto=compress&cs=tinysrgb&w=1600'
+                  result = subprocess.run(['curl','--fail','--location','--silent','--show-error','--retry','2','--max-time','60','--user-agent','Mozilla/5.0','-o',str(t),url])
+                  if result.returncode==0 and valid(t):
+                      t.replace(p)
+                      return f'{p} (Pexels {source})'
+                  t.unlink(missing_ok=True)
+              return f'MISSING: {p}'
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
               for p in pool.map(download, [(f,n) for f,ids in photos.items() for n in ids]): print(p)
           PY
       - name: Commit only restored photographs
         run: |
-          git add okna/assets/*.jpg potolki/assets/*.jpg remont/assets/*.jpg
+          git add -- okna/assets potolki/assets remont/assets
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
