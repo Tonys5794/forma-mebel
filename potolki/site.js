@@ -1,3 +1,5 @@
+
+;(()=>{let l=document.createElement('link');l.rel='stylesheet';l.href='../commercial-demo.css';document.head.append(l);let s=document.createElement('script');s.src='../commercial-demo.js';document.body.append(s)})();
 function navigate(url){location.href=url;}
 
 const SYSTEMS=[
