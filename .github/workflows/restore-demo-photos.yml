@@ -1,0 +1,52 @@
+name: Restore original demo photographs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-demo-photos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: restore-demo-photos
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download original Pexels JPEG files
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, concurrent.futures
+          photos = {
+              'okna': [4180974,5691476,6444253,7045919,7061428,8082306],
+              'potolki': [18415802,29422769,30386994,34377945,34734854,36601412],
+              'remont': [6444253,6487949,6970066,7587375,29012622,31238725],
+          }
+          def valid(p):
+              if not p.is_file(): return False
+              b = p.read_bytes()
+              return len(b)>1000 and b[:2]==b'\xff\xd8' and b[-2:]==b'\xff\xd9'
+          def download(item):
+              folder, n = item
+              p = pathlib.Path(folder)/'assets'/f'{n}.jpg'
+              p.parent.mkdir(parents=True, exist_ok=True)
+              if valid(p): return str(p)
+              t = p.with_suffix('.tmp')
+              url = f'https://images.pexels.com/photos/{n}/pexels-photo-{n}.jpeg?auto=compress&cs=tinysrgb&w=1600'
+              subprocess.run(['curl','--fail','--location','--silent','--show-error','--retry','3','--max-time','90','--user-agent','Mozilla/5.0','-o',str(t),url],check=True)
+              if not valid(t): raise ValueError(f'Invalid JPEG: {n}')
+              t.replace(p)
+              return str(p)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              for p in pool.map(download, [(f,n) for f,ids in photos.items() for n in ids]): print(p)
+          PY
+      - name: Commit only restored photographs
+        run: |
+          git add okna/assets/*.jpg potolki/assets/*.jpg remont/assets/*.jpg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Restore original photographs for all three demos"
+          git push origin HEAD:main
