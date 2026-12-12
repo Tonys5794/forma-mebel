@@ -68,6 +68,15 @@ if (calcForm) {
     `<option value="${index}">${esc(label)} · ${money(rate)} / м²</option>`).join('');
   $('#extras').innerHTML = EXTRAS.map(([label, unit, rate, step], index) =>
     `<label class="ceiling-extra"><span>${esc(label)} <small>${money(rate)} / ${unit}</small></span><input type="number" data-extra="${index}" min="0" max="200" step="${step}" inputmode="${step === 1 ? 'numeric' : 'decimal'}" placeholder="0" aria-label="${esc(label)}, ${unit}"></label>`).join('');
+  const preset = new URLSearchParams(location.search);
+  const presetArea = Number(preset.get('area'));
+  const area = $('#area');
+  if (presetArea >= Number(area.min) && presetArea <= Number(area.max)) area.value = presetArea;
+  const line = $('#extras input[data-extra="3"]');
+  if (preset.has('line')) {
+    line.value = preset.get('line');
+    if (!line.validity.valid) line.value = '';
+  }
   calcForm.addEventListener('input', updateCalc);
   calcForm.addEventListener('submit', event => event.preventDefault());
   updateCalc();

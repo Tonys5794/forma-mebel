@@ -30,21 +30,36 @@ button,input,select,textarea{font-family:inherit}
   .sample-budget-total{font-size:14px;padding:12px}
 }
 
-.renovation-masthead{display:grid;grid-template-columns:1.27fr 1fr;align-items:center;gap:clamp(24px,6vw,90px);padding:clamp(28px,6vw,85px) 0}
-.renovation-title h1{font:400 clamp(44px,6.8vw,94px)/.98 "PT Serif",Georgia,serif;letter-spacing:-.055em}
-.renovation-title p{margin:20px 0;color:var(--muted);max-width:42ch}
-.renovation-title>a{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
-.renovation-receipt{padding:clamp(16px,3vw,35px);border:1px solid var(--line);background:#f8f5ee}
-.renovation-receipt h2{font:400 clamp(27px,4vw,48px)/1.07 "PT Serif",Georgia,serif;letter-spacing:-.035em}
-.renovation-receipt p{color:var(--muted);margin:6px 0 10px;font-size:14px}
-.renovation-receipt dl{margin:12px 0 16px}
-.renovation-receipt dl div{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.renovation-receipt dl div:last-child{font-weight:800}
-.renovation-receipt dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.repair-home .biz-top{display:none}
+.repair-opening{padding-top:clamp(22px,4vw,58px)}
+.repair-opening-head{display:grid;grid-template-columns:1fr .65fr;gap:24px;align-items:end;padding-bottom:21px}
+.repair-opening h1{font:400 clamp(36px,5.7vw,84px)/.96 "PT Serif",Georgia,serif;letter-spacing:-.055em}
+.repair-opening-head p{max-width:31ch;color:var(--muted)}
+.repair-brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.repair-brief a{position:relative;display:grid;gap:5px;padding:12px 30px 12px 12px;color:inherit}
+.repair-brief a+a{border-left:1px solid var(--line)}
+.repair-brief a::after{content:'↗';position:absolute;right:10px;top:11px;color:var(--accent)}
+.repair-brief a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.repair-brief span{font-size:13px;color:var(--muted)}
+.repair-notebook{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,65px);padding:clamp(22px,4vw,56px) 0}
+.repair-notebook-image figure{aspect-ratio:1.85}
+.repair-notebook-image img{object-position:center 43%}
+.repair-notebook-image p{margin-top:7px;color:var(--muted);font-size:13px}
+.repair-notebook-image a{text-decoration:underline;text-underline-offset:3px}
+.repair-notebook-cost h2{font:400 clamp(27px,4vw,48px)/1.07 "PT Serif",Georgia,serif;letter-spacing:-.035em}
+.repair-notebook-cost p{color:var(--muted);margin:6px 0 10px;font-size:14px}
+.repair-notebook-cost dl{margin:12px 0 16px}
+.repair-notebook-cost dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.repair-notebook-cost dl div:last-child{font-weight:800}
+.repair-notebook-cost dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .work>a{display:block;text-decoration:none}
 .work>a:hover h3{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){
-  .renovation-masthead{grid-template-columns:1fr;gap:18px}
-  .renovation-title h1{font-size:clamp(38px,11vw,62px)}
-  .renovation-title p{margin:10px 0}
+  .repair-opening-head,.repair-notebook{grid-template-columns:1fr;gap:10px}
+  .repair-brief{grid-template-columns:1fr}
+  .repair-brief a{padding:8px 26px 8px 3px;gap:0;min-height:46px}
+  .repair-brief a+a{border:0;border-top:1px solid var(--line)}
+  .repair-notebook-image{grid-row:2;margin-top:8px}
+  .repair-notebook-cost .button{min-height:44px;padding:10px 12px}
 }
