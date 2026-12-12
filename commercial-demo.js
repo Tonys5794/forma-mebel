@@ -49,11 +49,13 @@ document.addEventListener('click',ev=>{
   ev.stopImmediatePropagation();
   open(button.dataset.bizRequest||button.dataset.request||'Консультация');
 },true);
-const top='<div class="biz-top"><div class="wrap"><span>Демо-сайт · Новосибирск</span><div class="biz-links"><a href="contacts.html">Как работает заявка</a></div></div></div>';
+const portfolioLink='<a href="https://antonportfolio.ru/#contact">Хочу похожий сайт ↗</a>';
+const hasCustomHeader=document.body.matches('.ceiling-home,.repair-home');
+const top='<div class="biz-top"><div class="wrap"><span>Демо-сайт · Новосибирск</span><div class="biz-links"><a href="contacts.html">Как работает заявка</a>'+(hasCustomHeader ? '' : portfolioLink)+'</div></div></div>';
 if(!q('.biz-top')) document.body.insertAdjacentHTML('afterbegin',top);
 const footer=q('footer .wrap');
 if(footer&&!q('.biz-footer')){
-  footer.insertAdjacentHTML('afterbegin','<div class="biz-footer"><a href="contacts.html">Тестовая заявка</a><a href="'+demoLeads.journal+'" target="_blank" rel="noopener noreferrer">Журнал заявок ↗</a></div>');
+  footer.insertAdjacentHTML('afterbegin','<div class="biz-footer"><a href="contacts.html">Тестовая заявка</a><a href="'+demoLeads.journal+'" target="_blank" rel="noopener noreferrer">Журнал заявок ↗</a>'+(hasCustomHeader ? portfolioLink : '')+'</div>');
 }
 document.body.insertAdjacentHTML('beforeend','<div class="biz-floating"><button data-biz-request="Консультация">Попробовать тестовую заявку ↗</button></div>');
 qa('[data-biz-inline]').forEach(x=>x.innerHTML=form('Консультация',true));
