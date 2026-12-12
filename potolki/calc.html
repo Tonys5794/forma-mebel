@@ -25,18 +25,17 @@
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start">
 <form class="form-card" id="calcform">
 <div class="formline"><span>Площадь потолка <output id="areaOut"></output></span><input id="area" max="100" min="5" type="range" value="24"/></div>
-<label class="formline">Вариант исполнения
-            <select id="variant"></select>
-</label>
-<div class="checks" id="extras"></div>
-<p class="note">Ориентир включает полотно и выбранные опции. Закладные, светильники и сложные узлы окончательно уточняются после замера.</p>
+<label class="formline">Фактура полотна<select id="variant"></select></label>
+<fieldset class="ceiling-extras"><legend>Профиль, свет и дополнительные работы</legend>
+<div id="extras"></div></fieldset>
+<p class="note">База включает полотно со стандартным профилем. Для теневого или парящего участка внесите его длину. Само оборудование и сложные узлы уточняются на замере.</p>
 </form>
 <div class="result-card">
 <div class="label">Итог</div>
 <div id="summary" style="margin-top:14px;color:var(--muted)"></div>
-<div class="amount" id="amount"></div>
+<div class="amount" id="amount" aria-live="polite"></div>
 <div class="breakdown" id="breakdown"></div>
-<button class="btn dark" data-request="Расчёт" style="margin-top:22px">Оставить заявку с расчётом ↗</button>
+<button class="btn dark" type="button" id="ceiling-request" data-request="Расчёт" style="margin-top:22px">Оставить заявку с расчётом ↗</button>
 </div>
 </div>
 </div>

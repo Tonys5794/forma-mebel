@@ -16,8 +16,16 @@ const GALLERY=[
   {title:'Чистая линия кухни', text:'Минималистичный потолок и свет, который не спорит с мебелью и отделкой.', photo:30386994, alt:'Современная кухня с чистой линией потолка'},
   {title:'Акцент на свете', text:'Линейное освещение как часть композиции интерьера.', photo:29422769, alt:'Интерьер с акцентом на световые линии'}
 ];
-const OPTIONS=[['Матовый потолок',650],['Сатиновый потолок',790],['Теневой профиль',1350],['Парящий потолок',1750]];
-const EXTRAS=[['Скрытый карниз',3500],['Световая линия',8500]];
+const OPTIONS = [['Матовый потолок', 650], ['Сатиновый потолок', 790]];
+const EXTRAS = [
+  ['Теневой профиль', 'пог. м', 550, 0.1],
+  ['Парящий профиль с подсветкой', 'пог. м', 900, 0.1],
+  ['Скрытый карниз', 'пог. м', 1750, 0.1],
+  ['Световая линия', 'пог. м', 4250, 0.1],
+  ['Монтаж точечных светильников', 'шт.', 550, 1],
+  ['Обходы труб', 'шт.', 450, 1],
+  ['Дополнительные углы сверх четырёх', 'шт.', 250, 1],
+];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const money=n=>'от '+Math.round(n).toLocaleString('ru-RU')+' ₽';
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -45,7 +53,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-system],[d
  if(b.dataset.service!==undefined){navigate(`service-${+b.dataset.service+1}.html`);return;const s=SYSTEMS[+b.dataset.service]; openModal(`<h2>${esc(s.title)}</h2>${fig(s.photo,s.alt)}<p>${esc(s.text)}</p><ul>${s.bullets.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p style="margin-top:12px"><b>${money(s.price)}/м²</b></p><button class="btn dark" data-request="${esc(s.title)}">Обсудить эту систему ↗</button>`)}
  if(b.dataset.project!==undefined) showGallery(+b.dataset.project);
  if(b.dataset.request!==undefined) requestForm(b.dataset.request);
- if(b.dataset.room!==undefined){$$('[data-room]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false')); $('#area').value=b.dataset.room; updateCalc();}
+ if(b.dataset.room!==undefined){$('#area').value=b.dataset.room; updateCalc();}
 });
 let galleryIndex=0;
 function renderThumbs(){ $('#galleryThumbs').innerHTML=GALLERY.map((g,i)=>`<button class="gallery-thumb" data-project="${i}">${fig(g.photo,g.alt)}<b>${esc(g.title)}</b><span>${esc(g.text)}</span></button>`).join(''); bindPhotos(); }
@@ -53,10 +61,48 @@ function showGallery(i){galleryIndex=i; const g=GALLERY[i]; $('#galleryMain').in
 if($('#galleryMain'))showGallery(0);
 if($('#prev'))$('#prev').onclick=()=>showGallery((galleryIndex+GALLERY.length-1)%GALLERY.length);
 if($('#next'))$('#next').onclick=()=>showGallery((galleryIndex+1)%GALLERY.length);
-if($('#variant'))$('#variant').innerHTML=OPTIONS.map((o,i)=>`<option value="${i}">${esc(o[0])}</option>`).join('');
-if($('#extras'))$('#extras').innerHTML=EXTRAS.map((e,i)=>`<label><input type="checkbox" data-extra="${i}"> ${esc(e[0])} (+${Math.round(e[1]).toLocaleString('ru-RU')} ₽)</label>`).join('');
-let estimateText='';
-function updateCalc(){const area=+$('#area').value; const option=OPTIONS[+$('#variant').value]; let total=area*option[1]; const items=[[option[0],total]]; for(const x of $$('[data-extra]:checked')){const ex=EXTRAS[+x.dataset.extra]; total+=ex[1]; items.push([ex[0],ex[1]])} $('#areaOut').textContent=area+' м²'; $('#summary').textContent=`${option[0]} · ${area} м²`; $('#amount').textContent=money(total); $('#breakdown').innerHTML=items.map(i=>`<div><span>${esc(i[0])}</span><span>${Math.round(i[1]).toLocaleString('ru-RU')} ₽</span></div>`).join(''); estimateText=`${option[0]}, ${area} м²; `+items.map(i=>`${i[0]}: ${Math.round(i[1]).toLocaleString('ru-RU')} ₽`).join('; ')+`. Итого ${Math.round(total).toLocaleString('ru-RU')} ₽`; }
-for(const el of $$('#calcform input, #calcform select')) el.addEventListener('input',updateCalc);
-if($('#area'))updateCalc();
+let estimateText = '';
+const calcForm = $('#calcform');
+if (calcForm) {
+  $('#variant').innerHTML = OPTIONS.map(([label, rate], index) =>
+    `<option value="${index}">${esc(label)} · ${money(rate)} / м²</option>`).join('');
+  $('#extras').innerHTML = EXTRAS.map(([label, unit, rate, step], index) =>
+    `<label class="ceiling-extra"><span>${esc(label)} <small>${money(rate)} / ${unit}</small></span><input type="number" data-extra="${index}" min="0" max="200" step="${step}" inputmode="${step === 1 ? 'numeric' : 'decimal'}" placeholder="0" aria-label="${esc(label)}, ${unit}"></label>`).join('');
+  calcForm.addEventListener('input', updateCalc);
+  calcForm.addEventListener('submit', event => event.preventDefault());
+  updateCalc();
+}
+
+function updateCalc() {
+  const area = Number($('#area').value);
+  const [canvas, rate] = OPTIONS[Number($('#variant').value)];
+  $('#areaOut').textContent = area + ' м²';
+  for (const room of $$('[data-room]')) {
+    room.setAttribute('aria-pressed', String(Number(room.dataset.room) === area));
+  }
+
+  const valid = calcForm.checkValidity();
+  $('#ceiling-request').disabled = !valid;
+  $('#summary').textContent = valid ? `${canvas} · ${area} м²` : 'Проверьте количество в полях расчёта';
+  $('#breakdown').replaceChildren();
+  estimateText = '';
+  if (!valid) {
+    $('#amount').textContent = '—';
+    return;
+  }
+
+  const items = [[`${canvas} · ${area} м²`, area * rate]];
+  for (const input of $$('#extras input')) {
+    const quantity = Number(input.value);
+    if (!quantity) continue;
+    const [label, unit, itemRate] = EXTRAS[Number(input.dataset.extra)];
+    items.push([`${label} · ${quantity.toLocaleString('ru-RU')} ${unit}`, Math.round(quantity * itemRate)]);
+  }
+  const total = items.reduce((sum, [, cost]) => sum + cost, 0);
+  $('#amount').textContent = money(total);
+  $('#breakdown').innerHTML = items.map(([label, cost]) =>
+    `<div><span>${esc(label)}</span><span>${money(cost)}</span></div>`).join('');
+  estimateText = items.map(([label, cost]) => `${label}: ${money(cost)}`).join('; ') + `. Итого ${money(total)}`;
+}
+
 function requestForm(subject){const info=subject==='Расчёт'?estimateText:subject; openModal(`<h2>${esc(subject)}</h2><p>Демо-версия: заявка не отправляется автоматически, а скачивается в виде текстового файла. Это удобно, чтобы показать механику клиенту.</p><form id="lead"><label class="formline">Имя<input name="name" required maxlength="80"></label><label class="formline">Телефон или другой контакт<input name="contact" required maxlength="100"></label><label class="formline">Комментарий<textarea name="message" maxlength="1500">${esc(info)}</textarea></label><button class="btn dark" type="submit">Скачать заявку</button></form><p class="note" id="leadStatus"></p>`); $('#lead').onsubmit=e=>{e.preventDefault(); const fd=new FormData(e.target); const blob=new Blob([`Заявка: ${subject}\nИмя: ${fd.get('name')}\nКонтакт: ${fd.get('contact')}\nКомментарий: ${fd.get('message')}`],{type:'text/plain;charset=utf-8'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='zayavka.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000); $('#leadStatus').textContent='Файл подготовлен. Отправка на сервер в демо-версии отключена.' }}
