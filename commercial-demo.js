@@ -331,3 +331,129 @@ function install(el,model){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+;(function(){
+const script=document.currentScript
+const f=document.querySelector('#app'), w=document.querySelector('.window-start'), c=document.querySelector('.ceiling-catalog-start')
+const projects=document.querySelector('.mp-projects')
+if(!f&&!w&&!c&&!projects)return
+const css=document.createElement('link')
+css.rel='stylesheet'
+css.href=new URL('studio.css',script.src)
+document.head.append(css)
+const el=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls})
+function carousel(box,slides){
+ const stage=el('div','st-stage'),bar=el('div','st-bar')
+ bar.innerHTML='<span aria-live="polite"></span><button aria-label="Предыдущее фото">←</button><button aria-label="Следующее фото">→</button><button aria-label="Во весь экран">⛶</button>'
+ box.append(stage,bar)
+ let n=0,rail
+ if(box.classList.contains('st-gallery')){
+  rail=el('div','st-rail')
+  box.after(rail)
+  slides.forEach(([src,title],i)=>{
+   const btn=el('button',''),thumb=new Image()
+   thumb.src=src
+   thumb.alt=title
+   btn.append(thumb)
+   btn.onclick=()=>show(i)
+   rail.append(btn)
+  })
+ }
+ const imgs=slides.map(([src,title],i)=>{
+  const img=new Image()
+  img.alt=title
+  img.fetchPriority=i?'low':'high'
+  img.src=src
+  stage.append(img)
+  return img
+ })
+ function show(i){
+  n=(i+slides.length)%slides.length
+  imgs.forEach((img,j)=>img.classList.toggle('shown',n===j))
+  const [src,title,url]=slides[n]
+  if(rail)Array.from(rail.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===n)))
+  const label=el(url?'a':'span','st-title')
+  label.textContent=title+(url?' ↗':'')
+  if(url)label.href=url
+  bar.firstChild.replaceChildren('0'+(n+1)+' / 0'+slides.length,label)
+ }
+ const [prev,next,zoom]=bar.querySelectorAll('button')
+ prev.onclick=()=>show(n-1)
+ next.onclick=()=>show(n+1)
+ function swipe(node){
+  let x,y
+  node.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true})
+  node.addEventListener('touchend',e=>{const a=e.changedTouches[0],dx=a.clientX-x;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(a.clientY-y)*1.6)show(n-Math.sign(dx))},{passive:true})
+ }
+ swipe(box)
+ zoom.onclick=stage.onclick=()=>{
+  const dialog=el('dialog','st-zoom')
+  const close=el('button','st-close')
+  close.textContent='×'
+  close.setAttribute('aria-label','Закрыть')
+  document.body.append(dialog)
+  dialog.append(stage,bar,close)
+  swipe(dialog)
+  close.onclick=stage.onclick=()=>dialog.close()
+  dialog.onkeydown=e=>{if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()}
+  dialog.onclose=()=>{box.append(stage,bar);stage.onclick=zoom.onclick;dialog.remove();zoom.focus({preventScroll:true})}
+  dialog.showModal()
+  close.focus()
+ }
+ show(0)
+}
+function mount(){
+ if(f){
+  const pic=f.querySelector('.detail .pic')
+  if(pic&&!pic.querySelector('.st-expand')){
+   const open=el('button','st-expand')
+   open.textContent='Увеличить фото ↗'
+   open.onclick=()=>{
+    const view=el('dialog','st-zoom')
+    const img=pic.querySelector('img').cloneNode()
+    const close=el('button','st-close')
+    close.textContent='×'
+    close.setAttribute('aria-label','Закрыть')
+    close.onclick=img.onclick=()=>view.close()
+    view.onclose=()=>view.remove()
+    document.body.append(view)
+    view.append(img,close)
+    view.showModal()
+   }
+   pic.append(open)
+  }
+ }
+ const host=f?f.querySelector('.forma-showroom'):w||c
+ if(!host||host.querySelector('.st-hero'))return
+ const slides=f?[...host.querySelectorAll('article img')].map(img=>[img.getAttribute('src'),img.alt,img.closest('a').getAttribute('href')]).filter(a=>a[0]):(w?[[4180974,'Панорамные окна'],[7061428,'Гостиная'],[6444253,'Широкий проём']]:[[34377945,'Подсветка по периметру'],[34734854,'Скрытый карниз'],[30386994,'Свет на кухне']]).map(([id,title])=>['assets/'+id+'.jpg',title])
+ if(!slides.length||f&&slides.length<host.querySelectorAll('article img').length)return
+ const hero=el('div','st-hero '+(f?'st-f':w?'st-w':'st-c'))
+ const copy=el('div','st-copy')
+ const old=host.querySelector('.forma-showroom-title,.window-intro,.ceiling-heading')
+ const title=old.querySelector('h1')
+ const link=old.querySelector('a')||el('a','')
+ copy.innerHTML='<small>'+(f?'Форма   /   Мебель по вашим размерам':w?'Новосибирск   /   Просвет':'Линия   /   Новосибирск')+'</small>'
+ if(!f)title.textContent=w?'Окна и остекление':'Натяжные потолки'
+ if(w)link.href='calc.html'
+ link.textContent=(f?'Рассчитать кухню':w?'Рассчитать окно':'Рассчитать потолок')+'   →'
+ link.className='st-action'
+ copy.append(title)
+ const sub=el('p','')
+ sub.textContent=f?'Выберите планировку и фасады, чтобы узнать стоимость кухни.':w?'Укажите размеры и выберите, как будут открываться створки. Сразу увидите цену окна.':'Оттенок полотна, световые линии и скрытые карнизы. Посчитайте стоимость для своей комнаты.'
+ copy.append(sub,link)
+ hero.append(copy)
+ carousel(hero,slides)
+ old.replaceWith(hero)
+ if(f){
+  const h=el('h2','st-section');h.textContent='Кухни и цены';hero.after(h)
+ }
+ if(c)host.querySelector('.ceiling-specimen-copy h2').textContent='Детали потолка'
+}
+if(f)new MutationObserver(mount).observe(f,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})
+if(f||w||c)mount()
+if(projects&&/\/(okna|potolki)\//.test(location.pathname)){
+ const slides=[...projects.querySelectorAll('img')].map(img=>[img.src,img.alt])
+ const box=el('div','st-hero st-gallery')
+ const old=document.querySelector('.reference,#gallery .gallery-layout')
+ if(old&&slides.length){old.before(box);carousel(box,slides);old.hidden=true;old.style.display='none'}
+}
+})()
